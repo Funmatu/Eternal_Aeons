@@ -3628,12 +3628,12 @@ class Unit {
         return true;
     }
     // ---------------- commands ----------------
-    withinRange(t) {
+    withinRange(t, x = this.x, z = this.z, y = this.y) {
         const building = t.kind === 'bld';
-        const gap = dist(this.x,this.z,t.x,t.z) - this.r - (building ? t.spec.fp/2 : t.spec.r);
+        const gap = dist(x,z,t.x,t.z) - this.r - (building ? t.spec.fp/2 : t.spec.r);
         // Strategic orbital combat uses the theatre footprint. Surface combat uses local elevation.
         const dy = this.spec.cls === 'orb' || (this.spec.air && !t.spec.air) ? 0 :
-            (building ? unitGroundY(t.x,t.z) : t.y) - this.y;
+            (building ? unitGroundY(t.x,t.z) : t.y) - y;
         return gap >= (this.spec.minRange || 0) - 2 && Math.hypot(Math.max(0,gap),dy) <= this.range();
     }
     stop() { this.holdPosition = false; this.resume = this.pathPending = null; this.state = 'idle'; this.path = []; this.target = null; this.order = null; this.gatherT = null; this.buildT = null; }
@@ -3664,7 +3664,11 @@ class Unit {
         if (this.cd > 0) this.cd -= dt;
         if (this.atkT > 0) this.atkT = Math.max(0, this.atkT - dt * 1.5);
         if (s.heal) this.healTick(dt);
-        if (this.owner.id === 9) return this.gaiaUpdate(dt);
+        if (this.owner.id === 9) {
+            this.gaiaUpdate(dt);
+            this.updateElevation(dt);
+            return;
+        }
         if (s.convert || s.grav || s.spawn || s.decoy) exoticTick(this, dt);
         switch (this.state) {
             case 'idle': this.idleUpdate(dt); break;
@@ -3674,6 +3678,13 @@ class Unit {
             case 'build': this.buildUpdate(dt); break;
             case 'board': this.boardUpdate(dt); break;
         }
+        this.updateElevation(dt);
+        if (s.planetKiller) deathStarUpdate(this, dt);
+        if (s.cap && this.landOrder && this.state === 'idle') { if (dist(this.x, this.z, this.landOrder.x, this.landOrder.z) < (s.air ? 60 : s.r * 3 + 90)) unloadAll(this, this.landOrder.shoreX, this.landOrder.shoreZ); }
+        this.stuckCheck(dt);
+    }
+    updateElevation(dt) {
+        const s = this.spec;
         if (!s.air && !s.naval && !s.hover) this.y = unitGroundY(this.x,this.z);
         else if (s.air) {
             const h = unitGroundY(this.x,this.z), altitude = s.alt || 100;
@@ -3681,9 +3692,6 @@ class Unit {
             this.y = lerp(this.y,h+Math.max(20,altitude*(approach ? .7 : 1)),1-Math.exp(-dt*.3));
         } else if (s.hover) this.y = unitGroundY(this.x,this.z)+(s.alt || 5);
         else this.y = s.model === 'sub' ? -1 : 0;
-        if (s.planetKiller) deathStarUpdate(this, dt);
-        if (s.cap && this.landOrder && this.state === 'idle') { if (dist(this.x, this.z, this.landOrder.x, this.landOrder.z) < (s.air ? 60 : s.r * 3 + 90)) unloadAll(this, this.landOrder.shoreX, this.landOrder.shoreZ); }
-        this.stuckCheck(dt);
     }
     boardUpdate(dt) {
         const t = this.boardT; if (!t || !t.alive) { this.state = 'idle'; return; }
@@ -3768,7 +3776,7 @@ class Unit {
             if (d2 < R * R && d2 > 1e-6) { const d = Math.sqrt(d2); px += dx / d * (R - d) / R; pz += dz / d * (R - d) / R; }
         });
         if (!this.spec.naval) BH.query(nx, nz, 60, b => {
-            if (!b.alive || b.spec.wall || b.spec.gate || b.type === 'farm' || b.type === 'bridge' || b === this.buildT || (this.gatherT === b)) return;
+            if (!b.alive || b.spec.wall || b.spec.gate || b.type === 'farm' || b.type === 'bridge' || b === this.buildT || (this.state === 'attack' && b === this.target) || (this.gatherT === b)) return;
             const R = BLD[b.type].fp * 0.62 + r; const dx = nx - b.x, dz = nz - b.z, d2 = dx * dx + dz * dz;
             if (d2 < R * R && d2 > 1e-6) { const d = Math.sqrt(d2); px += dx / d * 3 * (R - d) / R; pz += dz / d * 3 * (R - d) / R; }
         });
@@ -3791,6 +3799,19 @@ class Unit {
         this.stuckT = 0; this.lx = this.x; this.lz = this.z;
     }
     // ---------------- combat ----------------
+    meleeApproach(t, range) {
+        // Try the near side first. A diagonal approach may end inside a square
+        // footprint, so fan out toward either face before falling back to A*.
+        const angle = Math.atan2(this.z - t.z, this.x - t.x);
+        const radius = t.spec.fp / 2 + this.r + range * 0.85;
+        for (let i = 0; i < 32; i++) {
+            const a = angle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 16;
+            const x = t.x + radius * Math.cos(a), z = t.z + radius * Math.sin(a);
+            if (blockedFor(this, x, z) || !this.withinRange(t, x, z, unitGroundY(x, z))) continue;
+            if (lineClearFor(this, this.x, this.z, x, z)) return {x, z};
+        }
+        return null;
+    }
     attackUpdate(dt) {
         const t = this.target;
         if (!t || !t.alive || (t.kind === 'unit' && t.dead) || (!this.canTarget(t) && !(this.spec.gather && t.kind === 'unit' && t.owner.id === 9))) {
@@ -3814,6 +3835,15 @@ class Unit {
         } else {
             if (d < (this.spec.minRange || 0)) { const a = Math.atan2(-dx, -dz); this.stepToward(this.x + Math.sin(a) * 50, this.z + Math.cos(a) * 50, dt); return; }
             this.repathT -= dt;
+            if (d < 120 && (this.repathT <= 0 || this.pathI >= this.path.length) && t.kind === 'bld' && !this.spec.proj && !this.spec.air && !this.spec.naval && !this.spec.hover) {
+                const point = this.meleeApproach(t, rng);
+                if (point) {
+                    this.pathPending = null;
+                    if (this.path.length) this.path = [];
+                    this.stepToward(point.x, point.z, dt);
+                    return;
+                }
+            }
             if (this.spec.air || (d < 120 && lineClearFor(this,this.x,this.z,t.x,t.z))) { this.path = []; this.stepToward(t.x, t.z, dt); }
             else { if (this.repathT <= 0 || !this.path.length) { this.repathT = 6 + Math.random() * 3; Path.request(this, t.x, t.z); } this.follow(dt, rng * 0.8); }
         }

@@ -33,6 +33,29 @@ async () => {
     check('hold cancels queue',u.holdPosition && !u.pathPending);
     th.obs.clear(); th.pathQ.length=0; u._inQ=false; SH.clear(); BH.map.clear(); BH.dirty=false;
     th.H.fill(10); th.bridges.length=0; buildNav(); refreshCrossings(true);
+    // A free corner near a solid town centre can still be outside melee range.
+    const tc={kind:'bld',type:'tc',spec:BLD.tc,owner:Game.gaia,th:th.id,
+              x:0,z:0,rot:0,alive:true,hp:BLD.tc.hp};
+    Obs.stampBuilding(tc,OBS_SOLID);
+    BH.map.set(SH.key(0,0),[tc]);
+    const spear=spawnUnit('stone_spear',p,-33,73);
+    spear.attack(tc);
+    for (let i=0;i<240 && tc.hp===BLD.tc.hp;i++) {
+        Game.t+=0.5; Path.process(12); spear.update(0.5);
+        check('outside footprint',!blockedFor(spear,spear.x,spear.z));
+    }
+    const hit=tc.hp<BLD.tc.hp;
+    th.obs.clear(); BH.map.clear();
+    // Flee uphill for several ticks without rendering a frame.
+    for(let j=0;j<HM_RES;j++) for(let i=0;i<HM_RES;i++)
+        th.H[hIdx(i,j)]=10+Math.max(0,i-(HM_RES-1)/2)*HM_STEP*.1;
+    const deer=spawnUnit('deer',Game.gaia,0,0);
+    deer.lastHitBy={x:-1,z:0,alive:true};
+    for(let i=0;i<16;i++) deer.update(.5);
+    const slope=deer.x>30 && Math.abs(deer.y-unitGroundY(deer.x,deer.z))<1e-6;
+    check('melee hit',hit);
+    check('wildlife elevation',slope);
+    th.H.fill(10);
     Obs.stampOBB(0,0,500,4,Math.PI/2,OBS_SOLID);
     Obs.stampOBB(0,0,10,4,Math.PI/2,OBS_GATE+p.id);
     check('owner gate',!blockedFor(u,0,0));
