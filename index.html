@@ -292,7 +292,7 @@ const CIVS = [
         id: 0, key: 'mizuho', name: '瑞穂皇国', color: '#d8433a', hex: 0xd8433a, model: '日本 (縄文〜戦国〜近現代)',
         eraNames: ['縄文・弥生', '古墳・飛鳥・奈良', '鎌倉・室町・安土桃山・戦国', '明治・大正', '昭和・平成', '令和以降・電脳', '星間皇国'],
         city: '天守と石垣・二重の水堀を中心に、堀割 (水路) と碁盤目の城下町・町家が並ぶ。近代は城跡公園と鉄道網、現代は高層ビル群と環状線へ変貌。',
-        bonus: ['漁獲・農地 +25% (水田稲作)', '歩兵の攻撃間隔 −15%', '木造建築の建設速度 +30%', '都市中枢 (城郭) は二重堀で HP +20%'],
+        bonus: ['漁獲・農地 +25% (水田稲作)', '歩兵クラスの攻撃間隔 −15%', '石材を使わない建物の建設速度 +30%', '都市中枢 (城郭) は二重堀で HP +20%'],
         mods: { gather: { fish: 1.25, farm: 1.25 }, infCd: 0.85, woodBuild: 1.3, tcHp: 1.2 },
         biome: 'temperate', region: 'japan', regionName: '日本列島', homeTC: '天守',
     },
@@ -300,7 +300,7 @@ const CIVS = [
         id: 1, key: 'frank', name: 'アルビオン=フランク王国', color: '#3b7be0', hex: 0x3b7be0, model: '西欧 (ケルト〜ローマ〜十字軍〜産業革命)',
         eraNames: ['巨石文化', 'ローマ・ケルト', '十字軍・ルネサンス・宗教改革', '産業革命・ヴィクトリア朝', '冷戦', '欧州電脳連合', '銀河連合'],
         city: '高台の石造の城 (キープ) を頂点に大聖堂と広場、城下の街並みを巨大な城壁が環状に囲む。近代は城壁を撤去した環状大通りと工場群、現代はガラスの摩天楼へ。',
-        bonus: ['石造建築 HP +30%', '重騎兵 (騎士) HP +20%', '弓・銃の射程 +10%', '城・塔の石材コスト −25%'],
+        bonus: ['石造建築 HP +30%', '騎兵クラス HP +20%', '投射武器を持つ射撃兵の射程 +10%', '城・塔の石材コスト −25%'],
         mods: { stoneHp: 1.3, cavHp: 1.2, rangedRange: 1.1, castleDiscount: 0.75 },
         biome: 'hills', region: 'americas', regionName: 'アメリカ大陸', homeTC: '城館',
     },
@@ -308,7 +308,7 @@ const CIVS = [
         id: 2, key: 'huaxia', name: '天朝華夏', color: '#e2b52c', hex: 0xe2b52c, model: '中国 (仰韶〜秦漢〜宋明〜近現代)',
         eraNames: ['仰韶・竜山', '秦・漢', '宋・元・明', '清末・民国', '人民共和', '華夏智能', '天河帝国'],
         city: '方形の城壁 (城郭) と四方の門楼、南北中軸線上の宮城、碁盤目の坊制 (街区) と鐘楼・鼓楼。近代は城壁が環状道路に、現代は超高層の CBD と高速鉄道網へ。',
-        bonus: ['初期村人 +3', '時代進化コスト −15%', '農地の食料 +20%', '火薬兵器を 1 時代早く (中近世に火槍・連弩)'],
+        bonus: ['初期村人 +3', '時代進化コスト −15%', '農地の食料 +20%', '中近世から固有の火槍兵・連弩兵を生産'],
         mods: { extraVillagers: 3, eraDiscount: 0.85, gather: { farm: 1.2 } },
         biome: 'river', region: 'eurasia', regionName: 'ユーラシア大陸', homeTC: '宮城',
     },
@@ -409,7 +409,7 @@ U('nanomedic', { name: 'ナノ修復機', era: 5, from: 'lab', cost: { gold: 300
 U('drop_trooper', { name: '軌道降下兵', era: 6, from: 'spaceport', cost: { food: 150, gold: 250 }, time: 280, hp: 900, atk: 140, dmg: 'energy', cd: 1.2, range: 900, speed: 6, sight: 1500, cls: 'inf', aa: true, regen: 8, armor: { pierce: .6, blast: .4, energy: .3 }, bonus: { veh: 1.3 }, proj: 'plasma', look: { w: 'plasma', armor: 'void', helm: 'void' }, desc: '軌道から大気圏降下する重装強襲兵。' });
 U('grav_tank', { name: '反重力戦車', era: 6, from: 'spaceport', cost: { gold: 1000, stone: 400 }, time: 600, hp: 12000, atk: 1400, dmg: 'energy', cd: 5, range: 10000, speed: 40, sight: 4000, cls: 'veh', r: 7, h: 4, alt: 6, hover: true, model: 'gravtank', proj: 'plasma', splash: 25, aa: true, armor: { melee: .95, pierce: .95, blast: .7, energy: .4 }, bonus: { veh: 1.3, bld: 1.5 }, desc: '反重力浮揚、プラズマ主砲。水上も移動可。' });
 U('orbital_bs', { name: '軌道戦艦', era: 6, from: 'spaceport', cost: { gold: 4000, stone: 2500 }, time: 1600, hp: 90000, atk: 2500, dmg: 'energy', cd: 28, range: 60000, speed: 2400, sight: 30000, cls: 'orb', air: true, alt: 42000000, aa: true, r: 1600, h: 1200, len: 14400, pop: 10, model: 'orbital', proj: 'lance', splash: 150, armor: { pierce: .98, blast: .8, energy: .5 }, bonus: { bld: 1.4, veh: 1.3 }, vscale: 6, desc: '全長 14.4 km。静止軌道より高い高軌道から戦域全域を砲撃し、軌道艦・死の惑星と交戦する。高度 42,000 km、質量 約 1 Gt。荷電粒子砲で地表を焼く。' });
-U('void_fighter', { name: '真空迎撃機', era: 6, from: 'spaceport', cost: { gold: 900, stone: 200 }, time: 400, hp: 2500, atk: 500, dmg: 'energy', cd: 2, range: 14000, speed: 1200, sight: 12000, cls: 'air', air: true, alt: 8000, aa: true, r: 12, h: 4, model: 'voidfighter', proj: 'laser', bonus: { air: 2, orb: 3 }, armor: { pierce: .8, energy: .3 }, desc: 'マッハ 3.5、宇宙・大気両用の迎撃機。' });
+U('void_fighter', { name: '真空迎撃機', era: 6, from: 'spaceport', cost: { gold: 900, stone: 200 }, time: 400, hp: 2500, atk: 500, dmg: 'energy', cd: 2, range: 14000, speed: 1200, sight: 12000, cls: 'air', air: true, alt: 8000, aa: true, r: 12, h: 4, model: 'voidfighter', proj: 'laser', bonus: { air: 2 }, armor: { pierce: .8, energy: .3 }, desc: 'マッハ 3.5、高度 8 km の迎撃機。衛星は射程内の低高度飛行時のみ。静止衛星・軌道艦には届かない。' });
 
 // ---------- Industrial-era rebalancing: steel & concrete are drawn from quarried ore (石材) --------
 for (const id of _uorder) { const u = UNITS[id]; if (u.era >= 3 && u.era < 90 && u.cost.gold) { const mv = Math.round(u.cost.gold * 0.35 / 5) * 5; u.cost.gold -= mv; u.cost.stone = (u.cost.stone || 0) + mv; } }
@@ -434,7 +434,7 @@ U('grail_carrier', { name: '聖杯級 軌道空母', civ: 1, era: 6, from: 'spac
 // Huaxia (China)
 U('han_xbow', { name: '漢弩兵', civ: 2, era: 1, from: 'range', cost: { wood: 35, gold: 25 }, time: 190, hp: 60, atk: 10, dmg: 'pierce', cd: 12, range: 170, speed: 1.5, cls: 'rng', proj: 'bolt', bonus: { cav: 1.4, inf: 1.2 }, look: { w: 'crossbow', armor: 'lamellar' }, desc: '青銅製弩機付きの弩。前漢の標準兵装。' });
 U('chukonu', { name: '連弩兵', civ: 2, era: 2, from: 'range', cost: { wood: 40, gold: 35 }, time: 190, hp: 75, atk: 6, dmg: 'pierce', cd: 3.5, range: 110, speed: 1.5, cls: 'rng', proj: 'bolt', bonus: { inf: 1.4 }, look: { w: 'crossbow', armor: 'lamellar', helm: 'chinese' }, desc: '諸葛弩。10 本の矢を連続射出。' });
-U('fire_lance', { name: '火槍兵', civ: 2, era: 2, cost: { food: 50, gold: 35 }, time: 190, hp: 100, atk: 24, dmg: 'blast', cd: 14, range: 8, speed: 1.5, splash: 2, bonus: { cav: 2, inf: 1.2 }, look: { w: 'firelance', armor: 'lamellar', helm: 'chinese' }, desc: '宋代の火槍。竹筒の火薬で火炎と礫を噴射。' });
+U('fire_lance', { name: '火槍兵', civ: 2, era: 2, cost: { food: 50, gold: 35 }, time: 190, hp: 100, atk: 24, dmg: 'blast', cd: 14, range: 8, speed: 1.5, splash: 2, bonus: { cav: 2, inf: 1.2 }, look: { w: 'firelance', armor: 'lamellar', helm: 'chinese' }, desc: '宋代の火槍。竹筒の火薬で火炎と礫を噴射。半径 2 m に範囲攻撃。' });
 U('treasure_ship', { name: '鄭和の宝船', civ: 2, era: 2, from: 'dock', cost: { wood: 420, gold: 200 }, time: 600, hp: 2000, atk: 45, dmg: 'blast', cd: 26, range: 350, speed: 3.2, cls: 'nav', naval: true, r: 12, h: 35, model: 'junk', look: { big: 1 }, proj: 'ball', splash: 4, bonus: { nav: 1.5 }, armor: { pierce: .5 }, desc: '全長 120 m、九本マストの巨艦。' });
 U('swarm_ai', { name: '智能群体ドローン', civ: 2, era: 5, from: 'lab', cost: { gold: 300, stone: 60 }, time: 280, hp: 320, atk: 50, dmg: 'energy', cd: 0.7, range: 600, speed: 70, sight: 3000, cls: 'air', air: true, alt: 200, aa: true, r: 3, h: 1, model: 'drone', look: { swarm: 1 }, proj: 'laser', bonus: { inf: 1.6, air: 1.3 }, desc: '安価・高密度。群知能 AI で目標を分担。' });
 U('tiangong', { name: '天宮 軌道要塞', civ: 2, era: 6, from: 'spaceport', cost: { gold: 4600, stone: 3400 }, time: 1800, hp: 150000, atk: 2400, dmg: 'energy', cd: 30, range: 60000, speed: 1600, sight: 30000, cls: 'orb', air: true, alt: 55000000, aa: true, r: 1600, h: 1200, len: 14400, pop: 12, model: 'orbital', look: { cn: 1 }, proj: 'lance', splash: 180, armor: { pierce: .98, blast: .85, energy: .6 }, bonus: { bld: 1.4 }, vscale: 6, desc: '全長 14.4 km。静止軌道より高い高軌道から戦域全域を砲撃し、軌道艦・死の惑星と交戦する。直径 9 km のリング型要塞。高度 55,000 km (静止軌道より上)。' });
@@ -501,7 +501,6 @@ B('launchpad', { name: 'ロケット発射場', era: 4, cost: { stone: 800, gold
 B('market', { name: '市場', era: 1, cost: { wood: 175 }, time: 450, hp: 2000, fp: 22, h: 8, trade: 1, desc: '資源の売買 (手数料 30 %) と交易収入 (金 0.2 kg/s)。' });
 B('temple', { name: '寺院', era: 1, cost: { wood: 120, stone: 120 }, time: 600, hp: 2600, fp: 22, h: 18, sight: 400, trains: ['monk'], aura: 1, desc: '周囲 400 m の味方を毎秒 2 HP 回復。修道僧・治療師を育成。' });
 B('stargate', { name: 'スターゲート', era: 6, cost: { stone: 2000, gold: 2500 }, time: 1500, hp: 15000, fp: 40, h: 60, sight: 1500, gateNet: 1, desc: '自軍のスターゲート間でユニットを瞬時転送 (右クリックで転送先ゲートを指定)。' });
-BLD.castle.trains.push('monk');
 
 // ---- transports: land units board with right-click; transport right-click on shore unloads ----
 U('raft', { name: '輸送筏', era: 0, from: 'dock', cost: { wood: 60 }, time: 180, hp: 120, atk: 0, cd: 99, speed: 1.8, sight: 250, cls: 'nav', naval: true, cap: 5, r: 2, h: 0.8, model: 'canoe', look: { raft: 1 }, desc: '丸太を組んだ筏。5 人を運ぶ。' });
@@ -3858,7 +3857,17 @@ class Unit {
         let sx = this.x + Math.sin(this.heading) * s.r, sz = this.z + Math.cos(this.heading) * s.r, sy = this.y + (s.air ? 0 : Math.min(s.h * 0.75, 12));
         if (s.cls === 'orb' && s.alt > 1e6) { sx = this.x; sz = this.z; sy = Math.min(this.y, groundAt(this.x, this.z) + 60000); }
         const ty = t.kind === 'bld' ? unitGroundY(t.x, t.z) + BLD[t.type].h * 0.4 : t.y + Math.min(t.spec.h * 0.6, 6);
-        if (!s.proj) { applyDamage(t, s.atk, s.dmg, this); Sound.play('sword', 0.4, this.x, this.z); if (Math.random() < 0.3) Effects.spark(t.x, ty, t.z, 1, 3); return; }
+        if (!s.proj) {
+            applyDamage(t, s.atk, s.dmg, this);
+            if (s.splash) SH.query(t.x, t.z, s.splash, u => {
+                if (u === t || !hostile(this.owner, u.owner) || !this.canTarget(u)) return;
+                const d = dist(t.x, t.z, u.x, u.z);
+                if (d <= s.splash) applyDamage(u, s.atk, s.dmg, this, 1 - 0.7 * d / s.splash);
+            });
+            Sound.play('sword', 0.4, this.x, this.z);
+            if (Math.random() < 0.3) Effects.spark(t.x, ty, t.z, 1, 3);
+            return;
+        }
         const n = s.salvo || 1;
         for (let k = 0; k < n; k++) launchProjectile(this, s.proj, sx, sy, sz, t, ty, k);
     }
@@ -4378,7 +4387,9 @@ const PROJ = {
 function launchProjectile(src, kind, sx, sy, sz, t, ty, k = 0, st) {
     const P = PROJ[kind] || PROJ.arrow; const s = src.spec;
     const atk = st ? st.atk : s.atk, dmg = st ? (st.dmg || 'pierce') : s.dmg, splash = st ? (st.splash || 0) : s.splash;
-    const aim = t.kind === 'bld' ? { x: t.x + rr(-3, 3), z: t.z + rr(-3, 3) } : { x: t.x + (t.vx || 0) * 0.3, z: t.z + (t.vz || 0) * 0.3 };
+    // Instant beams have no flight time. Leading a fast ship can miss its entire splash radius.
+    const lead = P.instant && !P.v ? 0 : 0.3;
+    const aim = t.kind === 'bld' ? { x: t.x + rr(-3, 3), z: t.z + rr(-3, 3) } : { x: t.x + (t.vx || 0) * lead, z: t.z + (t.vz || 0) * lead };
     if (P.snd && Math.random() < 0.6) Sound.play(P.snd === 'gun' && s.cd < 1.5 ? 'mg' : P.snd, 0.35, sx, sz);
     if (P.smoke || kind === 'bullet') Effects.muzzle(sx, sy, sz, kind !== 'bullet');
     if (P.instant) {
@@ -5323,7 +5334,19 @@ class AIController {
         const popPressure = clamp(this.p.pop / 120, 0, 1);
         let sc = (pw / cost * 100 * (1 - popPressure * 0.6) + pw / Math.max(1, u.pop) * 0.25 * popPressure) * (1 + u.era * 0.35);
         const comp = this.enemyComp; let tot = 0; for (const k in comp) tot += comp[k];
-        if (tot > 0) { let eff = 0; for (const k in comp) eff += (comp[k] / tot) * ((u.bonus[k] || 1) - 1); sc *= 1 + eff * 0.8; if ((comp.air || 0) / tot > 0.15 && u.aa) sc *= 1.6; if ((comp.air || 0) / tot > 0.15 && !u.aa) sc *= 0.8; }
+        if (tot > 0.01) {
+            // Keep some production for unseen threats and bases, even without a counter facility.
+            let effective = 0;
+            for (const k in comp) {
+                if (k === 'orb' && u.cls !== 'orb') continue;
+                if (k === 'air' && (!u.aa || u.groundOnly)) continue;
+                if (k !== 'air' && k !== 'orb' && u.airOnly) continue;
+                if (k === 'sat') continue; // strategic targets use separate AI
+                effective += comp[k] * (u.bonus[k] || 1);
+            }
+            sc *= 0.2 + 0.8 * effective / tot;
+            if ((comp.air || 0) / tot > 0.15 && u.aa) sc *= 1.6;
+        }
         if (u.cls === 'sie' && this.armyState === 'gather') sc *= 0.7;
         if (u.civ != null) sc *= 1.35; // prefer unique units
         if (u.naval) sc *= 0.4; if (u.cls === 'orb') sc *= 2.0; if (u.air && u.cls !== 'orb') sc *= this.p.era >= 4 ? 1.1 : 0.9;
@@ -5333,7 +5356,7 @@ class AIController {
         const P = this.p; if (!this.base) return;
         // enemy intelligence (decaying class histogram of seen enemy units)
         for (const k in this.enemyComp) this.enemyComp[k] *= 0.97;
-        for (const u of Game.units) if (u.alive && !u.dead && u.th === P.home && hostile(P, u.owner) && u.owner.id !== 9 && u.isMilitary() && P.vis[fogIdx(u.x, u.z)]) this.enemyComp[u.spec.cls] = (this.enemyComp[u.spec.cls] || 0) + 0.2;
+        for (const u of Game.units) if (u.alive && !u.dead && u.th === P.home && hostile(P, u.owner) && u.owner.id !== 9 && u.isMilitary() && !u.spec.sat && P.vis[fogIdx(u.x, u.z)]) this.enemyComp[u.spec.cls] = (this.enemyComp[u.spec.cls] || 0) + 0.2;
         // production — keep reserves for age-up
         const reserve = P.ageUp || P.era >= ERAS.length - 1 ? {} : P.eraCost();
         const cands = this.candidates(); const armyCap = Math.max(4, Math.min(MAX_POP - this.vills.length - 4, 30 + P.era * 16));
